@@ -31,7 +31,7 @@
 3. 建置或執行 VB 程式，連接 FPGA 的 UART，選擇正確 COM 埠及 **38400** 鮑率。
 4. 在模式選擇畫面選擇功能；詳細步驟請參考[操作指南](docs/user-guide.md)。
 
-> UART 設定為 38400、8N1；完整格式見 [UART 協定](docs/uart-protocol.md)。連接 ADC 類比訊號前，請先確認開發板接法及允許電壓。
+> UART 設定為 38400、8N1；完整格式見 [UART 協定]([docs/uart-protocol.md](https://github.com/davidfathers119/-FPGA-UART-/blob/main/uart-protocol.md))。連接 ADC 類比訊號前，請先確認開發板接法及允許電壓。
 
 ## 文件
 
