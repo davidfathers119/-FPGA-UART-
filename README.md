@@ -36,7 +36,7 @@
 ## 文件
 
 - [系統架構與狀態流程](architecture.md)
-- [FPGA 端設計與工作原理](FPGA/fpga-design.md)
+- [FPGA 端設計與工作原理](FPGA/Readme.md)
 - [UART 通訊協定](uart-protocol.md)
 - [功能與操作指南](user-guide.md)
 
