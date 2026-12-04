@@ -1,3 +1,4 @@
+<img width="1156" height="648" alt="image" src="https://github.com/user-attachments/assets/166ccd60-da60-4c22-94a3-466a805e3feb" />
 # 功能與操作指南
 
 [返回首頁](../README.md)｜[UART 協定](uart-protocol.md)
