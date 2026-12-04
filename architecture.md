@@ -1,9 +1,10 @@
-# 系統架構
+<img width="1156" height="732" alt="image" src="https://github.com/user-attachments/assets/37974427-cd9a-49db-ad25-ebd075ef9a17" /># 系統架構
 
 [返回首頁](../README.md)
 
 ## 系統概覽
 ![Uploading image.png…]()
+
 
 ```text
                   UART：38400、8N1
