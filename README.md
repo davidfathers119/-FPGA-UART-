@@ -17,7 +17,7 @@
 
 ## 系統需求
 
-- FPGA：專案設定為 `xc7a35tcsg324-1`，使用 100 MHz 時脈及 [EGo1.xdc](FPGA/EGo1.xdc) 的腳位配置。
+- FPGA：專案設定為 `xc7a35tcsg324-1`，使用 100 MHz 時脈及 [EGo1.xdc](EGo1.xdc) 的腳位配置。
 - 螢幕及連接線：支援 VGA 輸入。
 - FPGA 開發工具：Vivado；目前專案使用 Vivado 2024.2。
 - 電腦端：64 位元 Windows、.NET Framework 4.7.2 或更新版本，以及序列埠驅動程式。
@@ -26,22 +26,23 @@
 
 ## 快速開始
 
-1. 在 Vivado 開啟 Final_project_PL.xpr，確認頂層為 `uart_demo`、器件與腳位符合實際開發板。
+1. 在 Vivado 開啟 [Final_project_PL.xpr](Final_project_PL.xpr)，確認頂層為 `uart_demo`、器件與腳位符合實際開發板。
 2. 重新執行 synthesis、implementation 和 Generate Bitstream，檢查時序與 DRC，再將產生的 bitstream 燒錄至 FPGA。
 3. 建置或執行 VB 程式，連接 FPGA 的 UART，選擇正確 COM 埠及 **38400** 鮑率。
-4. 在模式選擇畫面選擇功能；詳細步驟請參考[操作指南](user-guide.md)。
+4. 在模式選擇畫面選擇功能；詳細步驟請參考[操作指南](docs/user-guide.md)。
 
-> UART 設定為 38400、8N1；完整格式見 [UART 協定](/uart-protocol.md)。連接 ADC 類比訊號前，請先確認開發板接法及允許電壓。
+> UART 設定為 38400、8N1；完整格式見 [UART 協定](docs/uart-protocol.md)。連接 ADC 類比訊號前，請先確認開發板接法及允許電壓。
 
 ## 文件
 
-- [系統架構與狀態流程](architecture.md)
-- [UART 通訊協定](uart-protocol.md)
-- [功能與操作指南](user-guide.md)
+- [系統架構與狀態流程](docs/architecture.md)
+- [FPGA 端設計與工作原理](fpga-design.md)
+- [UART 通訊協定](docs/uart-protocol.md)
+- [功能與操作指南](docs/user-guide.md)
 
 ## 目前專案位置
 
-本文件位於 FPGA 專案資料夾，與 [uart_demo.v](FPGA/uart_demo.v)、Final_project_PL.xpr 同層。VB 專案目前位於同一上層目錄下的 `Final_project/Final_project/`，不在此 FPGA 資料夾內。
+本文件位於 FPGA 專案資料夾，與 [uart_demo.v](uart_demo.v)、[Final_project_PL.xpr](Final_project_PL.xpr) 同層。VB 專案目前位於同一上層目錄下的 `Final_project/Final_project/`，不在此 FPGA 資料夾內。
 
 若要將完整系統放進同一個 GitHub repository，請一併納入 VB 專案原始碼、資源檔與套件設定；搬移後需確認 Vivado 和 Visual Studio 的相對路徑及 NuGet 還原是否正常。不要只上傳此 FPGA 資料夾後，宣稱 repository 已包含 VB 程式。
 
