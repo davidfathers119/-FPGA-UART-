@@ -23,7 +23,7 @@
 
 ## FPGA 頂層狀態機
 
-頂層為 [uart_demo.v](../uart_demo.v)。`mode` 使用 3 個位元表示目前模式，`rst_n` 為低時重置至 `IDLE`。收到一個完整 UART 位元組後，`rx_done` 產生單週期脈衝，頂層依當前模式解讀 `rx_data`。
+頂層為 [uart_demo.v](FPGA/uart_demo.v)。`mode` 使用 3 個位元表示目前模式，`rst_n` 為低時重置至 `IDLE`。收到一個完整 UART 位元組後，`rx_done` 產生單週期脈衝，頂層依當前模式解讀 `rx_data`。
 
 ```text
                          0x01  ──> LED_TEST
@@ -53,10 +53,10 @@
 
 ### 位元組接收原理
 
-- 外部 `PC_Uart_rxd` 先經過兩級暫存器同步至 100 MHz 系統時脈，再由 [rx_top.v](../rx_top.v) 接收。
-- [rx_band_gen.v](../rx_band_gen.v) 以 100 MHz 計數產生取樣時點：每位元約 2604 個時脈週期，對應約 38400 bps。
+- 外部 `PC_Uart_rxd` 先經過兩級暫存器同步至 100 MHz 系統時脈，再由 [rx_top.v](FPGA/rx_top.v) 接收。
+- [rx_band_gen.v](FPGA/rx_band_gen.v) 以 100 MHz 計數產生取樣時點：每位元約 2604 個時脈週期，對應約 38400 bps。
 - 傳輸格式為 **8N1**：1 個起始位、8 個資料位、無同位檢查及 1 個停止位；資料位元由 D0 開始。
-- [rx_ctl.v](../rx_ctl.v) 的接收狀態依序為 `IDLE → BEGIN → DATA0～DATA7 → END → BFREE → IDLE`。`BEGIN` 在起始位中央確認低電位，`END` 確認停止位為高後產生接收完成訊號。
+- [rx_ctl.v](FPGA/rx_ctl.v) 的接收狀態依序為 `IDLE → BEGIN → DATA0～DATA7 → END → BFREE → IDLE`。`BEGIN` 在起始位中央確認低電位，`END` 確認停止位為高後產生接收完成訊號。
 
 ### 不同模式如何解讀資料
 
@@ -85,7 +85,7 @@
 
 ## 七段顯示與特效狀態機
 
-[Seg_Display.v](../Seg_Display.v) 以掃描時脈輪流選擇八位顯示器，將數字透過 [hex_seg7.v](../hex_seg7.v) 轉為段碼。SEG_TEST 收到合法 ASCII 字元時，頂層把 `seg_test_data` 左移四位並加入新數字；一般顯示時左四位為 `2000`，右四位為接收值。
+[Seg_Display.v](FPGA/Seg_Display.v) 以掃描時脈輪流選擇八位顯示器，將數字透過 [hex_seg7.v](FPGA/hex_seg7.v) 轉為段碼。SEG_TEST 收到合法 ASCII 字元時，頂層把 `seg_test_data` 左移四位並加入新數字；一般顯示時左四位為 `2000`，右四位為接收值。
 
 `seg_effect` 為獨立的特效狀態機：
 
@@ -100,7 +100,7 @@
 
 ## CPU Monitor 接收原理
 
-[cpu_monitor.v](../cpu_monitor.v) 處理來自 VB 的監測資料框：
+[cpu_monitor.v](FPGA/cpu_monitor.v) 處理來自 VB 的監測資料框：
 
 ```text
 @ + 7 欄 × 7 個 ASCII 字元 + 2 個 ASCII 十六進位校驗碼 + #
@@ -115,7 +115,7 @@ R17 選下一項，U4 選上一項，兩端循環；進入模式時預設第一�
 
 ## ADC Monitor 取樣與傳送原理
 
-[adc_monitor.v](../adc_monitor.v) 中的 `adc_vaux1` 使用 FPGA 內部 XADC 讀取 VAUX1，取回 12 位元樣本 `sample`（0～4095）。轉換資料有效時：
+[adc_monitor.v](FPGA/adc_monitor.v) 中的 `adc_vaux1` 使用 FPGA 內部 XADC 讀取 VAUX1，取回 12 位元樣本 `sample`（0～4095）。轉換資料有效時：
 
 1. `adc_monitor` 將樣本轉為三個大寫十六進位 ASCII 字元。
 2. 對這三個字元的 ASCII 位元組做 XOR，轉為兩個十六進位 ASCII 校驗字元。
@@ -126,7 +126,7 @@ R17 選下一項，U4 選上一項，兩端循環；進入模式時預設第一�
 
 ## Game1 實作原理
 
-[game1_tetris.v](../game1_tetris.v) 以 140 個位元保存 10 × 14 棋盤，並以 16 個位元表示目前的 4 × 4 方塊。移動及旋轉前檢查邊界與既有方塊，落地後寫入棋盤；預設每秒自動下降一次。
+[game1_tetris.v](FPGA/game1_tetris.v) 以 140 個位元保存 10 × 14 棋盤，並以 16 個位元表示目前的 4 × 4 方塊。移動及旋轉前檢查邊界與既有方塊，落地後寫入棋盤；預設每秒自動下降一次。
 
 | 狀態 | 功能 |
 | --- | --- |
@@ -138,11 +138,11 @@ R17 選下一項，U4 選上一項，兩端循環；進入模式時預設第一�
 | `CLEAR` | 消除滿列、上方資料下移並計分 |
 | `SPAWN` | 產生下一個方塊；空間不足時結束遊戲 |
 
-開始／暫停及遊戲結束由 `running`、`game_over` 旗標配合處理，並非另外的上述狀態。畫面由 [game1_display.v](../game1_display.v) 繪製。
+開始／暫停及遊戲結束由 `running`、`game_over` 旗標配合處理，並非另外的上述狀態。畫面由 [game1_display.v](FPGA/game1_display.v) 繪製。
 
 ## Game2 實作原理
 
-[game2_pacman.v](../game2_pacman.v) 以 21 × 21 格迷宮保存道路、牆壁及豆子。進入遊戲或重新開始時逐格初始化；角色初始靜止，收到方向按鈕後，約每 0.18 秒移動一格。方向可預先緩存，無法轉彎時先嘗試沿原方向移動。
+[game2_pacman.v](FPGA/game2_pacman.v) 以 21 × 21 格迷宮保存道路、牆壁及豆子。進入遊戲或重新開始時逐格初始化；角色初始靜止，收到方向按鈕後，約每 0.18 秒移動一格。方向可預先緩存，無法轉彎時先嘗試沿原方向移動。
 
 | 狀態 | 功能 |
 | --- | --- |
@@ -153,11 +153,11 @@ R17 選下一項，U4 選上一項，兩端循環；進入模式時預設第一�
 | `PLAYER_COMMIT` | 更新玩家位置、吃豆計數及碰鬼／勝利判斷 |
 | `GHOST_READ`、`GHOST_WAIT`、`GHOST_CHECK` | 依序檢查並移動四隻鬼，碰牆時反向，碰玩家時失敗 |
 
-`started`、`game_over`、`won` 是遊戲狀態旗標，而不是上表以外的 FSM 狀態。收集 151 顆豆子獲勝，勝負後可按 R15 重新初始化。遊戲畫面由 [game2_display.v](../game2_display.v) 根據地圖與角色座標繪製。
+`started`、`game_over`、`won` 是遊戲狀態旗標，而不是上表以外的 FSM 狀態。收集 151 顆豆子獲勝，勝負後可按 R15 重新初始化。遊戲畫面由 [game2_display.v](FPGA/game2_display.v) 根據地圖與角色座標繪製。
 
 ## VGA 輸出原理
 
-[vga_standby.v](../vga_standby.v) 由 100 MHz 時脈每四個週期產生一次像素更新，輸出 640 × 480 可視區域及 VGA 同步訊號。頂層依 `mode` 在 DVD 待機、Game1、Game2 畫素間選擇；DVD 位置在畫面更新邊界調整，撞邊後反向並換色。
+[vga_standby.v](FPGA/vga_standby.v) 由 100 MHz 時脈每四個週期產生一次像素更新，輸出 640 × 480 可視區域及 VGA 同步訊號。頂層依 `mode` 在 DVD 待機、Game1、Game2 畫素間選擇；DVD 位置在畫面更新邊界調整，撞邊後反向並換色。
 
 ## VB 操作流程
 
@@ -177,14 +177,14 @@ Form1：選擇 COM 埠及鮑率
 
 | 模組 | 用途 |
 | --- | --- |
-| [uart_demo.v](../uart_demo.v) | 頂層、模式切換與 LED／七段效果控制 |
-| [rx_top.v](../rx_top.v) | UART 接收 |
-| [cpu_monitor.v](../cpu_monitor.v) | CPU 資料解析、顯示選擇與按鈕消抖 |
-| [adc_monitor.v](../adc_monitor.v) | XADC 取樣、UART 傳送與 LED 級距 |
-| [game1_tetris.v](../game1_tetris.v)、[game1_display.v](../game1_display.v) | 俄羅斯方塊邏輯與繪圖 |
-| [game2_pacman.v](../game2_pacman.v)、[game2_display.v](../game2_display.v) | 吃豆人邏輯與繪圖 |
-| [vga_standby.v](../vga_standby.v) | VGA 時序、DVD 待機與遊戲畫面輸出 |
-| [Seg_Display.v](../Seg_Display.v) | 七段顯示器掃描及顯示效果 |
+| [uart_demo.v](FPGA/uart_demo.v) | 頂層、模式切換與 LED／七段效果控制 |
+| [rx_top.v](FPGA/rx_top.v) | UART 接收 |
+| [cpu_monitor.v](FPGA/cpu_monitor.v) | CPU 資料解析、顯示選擇與按鈕消抖 |
+| [adc_monitor.v](FPGA/adc_monitor.v) | XADC 取樣、UART 傳送與 LED 級距 |
+| [game1_tetris.v](FPGA/game1_tetris.v)、[game1_display.v](FPGA/game1_display.v) | 俄羅斯方塊邏輯與繪圖 |
+| [game2_pacman.v](FPGA/game2_pacman.v)、[game2_display.v](FPGA/game2_display.v) | 吃豆人邏輯與繪圖 |
+| [vga_standby.v](FPGA/vga_standby.v) | VGA 時序、DVD 待機與遊戲畫面輸出 |
+| [Seg_Display.v](FPGA/Seg_Display.v) | 七段顯示器掃描及顯示效果 |
 
-實際硬體腳位以 [EGo1.xdc](../EGo1.xdc) 與開發板文件為準。
+實際硬體腳位以 [EGo1.xdc](FPGA/EGo1.xdc) 與開發板文件為準。
 
